@@ -15,7 +15,7 @@ export default function App() {
   if (!isUnlocked) return <PinScreen />;
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <div className="app-layout">
         <Sidebar />
         <div className="main-content">
