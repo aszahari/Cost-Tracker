@@ -56,6 +56,11 @@ export const useStore = create((set, get) => ({
     save('lf_debts', debts);
     set({ debts });
   },
+  updateDebt: (id, updates) => {
+    const debts = get().debts.map(d => d.id === id ? { ...d, ...updates, emoji: updates.category ? getCategoryEmoji(updates.category) : d.emoji } : d);
+    save('lf_debts', debts);
+    set({ debts });
+  },
   payInstallment: (debtId, amount) => {
     const debts = get().debts.map(d => {
       if (d.id !== debtId) return d;

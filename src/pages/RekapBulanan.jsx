@@ -10,8 +10,8 @@ export default function RekapBulanan() {
   
   const currentMonthIdxNow = today.getFullYear() * 12 + today.getMonth();
   const activeDebtsThisMonth = activeDebts.filter(debt => {
-    const start = new Date(debt.startDate);
-    const startMonthIdx = start.getFullYear() * 12 + start.getMonth();
+    const firstPayment = new Date(debt.dueDate || debt.startDate);
+    const startMonthIdx = firstPayment.getFullYear() * 12 + firstPayment.getMonth();
     const endMonthIdx = startMonthIdx + debt.tenor;
     return currentMonthIdxNow >= startMonthIdx && currentMonthIdxNow < endMonthIdx;
   });
@@ -37,8 +37,8 @@ export default function RekapBulanan() {
     const contributingDebts = [];
     
     activeDebts.forEach(debt => {
-      const start = new Date(debt.startDate);
-      const startMonthIdx = start.getFullYear() * 12 + start.getMonth();
+      const firstPayment = new Date(debt.dueDate || debt.startDate);
+      const startMonthIdx = firstPayment.getFullYear() * 12 + firstPayment.getMonth();
       const endMonthIdx = startMonthIdx + debt.tenor;
       
       // if this month is within start and end

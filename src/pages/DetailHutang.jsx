@@ -24,9 +24,75 @@ function ConfirmModal({ title, message, confirmLabel, confirmColor, onConfirm, o
   );
 }
 
+function EditModal({ debt, onSave, onCancel }) {
+  const [form, setForm] = useState({
+    name: debt.name, lender: debt.lender, 
+    cicilan: debt.monthlyPayment, tenor: debt.tenor,
+    dueDate: debt.dueDate, category: debt.category || 'Elektronik'
+  });
+  const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
+
+  const handleSave = () => {
+    const cicilan = parseFloat(form.cicilan) || 0;
+    const tenor = parseInt(form.tenor) || 0;
+    if (!form.name || cicilan <= 0 || !form.dueDate || tenor <= 0) {
+      alert('Mohon lengkapi semua field dengan benar!'); return;
+    }
+    const total = cicilan * tenor;
+    onSave({
+      name: form.name, lender: form.lender, category: form.category,
+      dueDate: form.dueDate, monthlyPayment: cicilan, tenor,
+      total, remaining: Math.max(0, total - debt.payments.reduce((s,p) => s + p.amount, 0))
+    });
+  };
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: 20
+    }}>
+      <div className="card" style={{ maxWidth: 400, width: '100%', padding: 24, maxHeight: '90vh', overflowY: 'auto', animation: 'fadeIn 0.2s ease' }}>
+        <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>Edit Hutang</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
+          <div className="form-group">
+            <label className="form-label">Nama</label>
+            <input className="form-input" value={form.name} onChange={e => set('name', e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Pemberi Pinjaman</label>
+            <input className="form-input" value={form.lender} onChange={e => set('lender', e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Cicilan / Bulan</label>
+            <input className="form-input" type="number" value={form.cicilan} onChange={e => set('cicilan', e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Tenor (Bulan)</label>
+            <input className="form-input" type="number" value={form.tenor} onChange={e => set('tenor', e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Tanggal Jatuh Tempo</label>
+            <input className="form-input" type="date" value={form.dueDate} onChange={e => set('dueDate', e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Kategori</label>
+            <select className="form-input" value={form.category} onChange={e => set('category', e.target.value)}>
+              {['Elektronik','Transportasi','Properti','Bisnis','Edukasi','Kesehatan','Tempat Tinggal','Lainnya'].map(c => <option key={c}>{c}</option>)}
+            </select>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn btn-ghost btn-full" onClick={onCancel}>Batal</button>
+          <button className="btn btn-primary btn-full" onClick={handleSave}>Simpan</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function DetailHutang() {
   const { id } = useParams();
-  const { debts, deleteDebt, payInstallment, currency } = useStore();
+  const { debts, deleteDebt, updateDebt, payInstallment, currency } = useStore();
   const navigate = useNavigate();
   const [tab, setTab] = useState('jadwal');
   const [modal, setModal] = useState(null); // null | 'delete' | 'pay'
@@ -47,9 +113,18 @@ export default function DetailHutang() {
     setModal(null);
   };
 
+  const handleEdit = (updates) => {
+    updateDebt(id, updates);
+    setModal(null);
+  };
+
   const schedule = Array.from({ length: debt.tenor }, (_, i) => {
-    const date = new Date(debt.startDate);
-    date.setMonth(date.getMonth() + i + 1);
+    const date = new Date(debt.dueDate || debt.startDate);
+    if (!debt.dueDate) {
+      date.setMonth(date.getMonth() + i + 1);
+    } else {
+      date.setMonth(date.getMonth() + i);
+    }
     const isPaid = i < paidMonths;
     const isOverdue = !isPaid && debt.status === 'overdue' && i === paidMonths;
     const isSoon = !isPaid && i === paidMonths && debt.status !== 'overdue';
@@ -80,6 +155,13 @@ export default function DetailHutang() {
           onCancel={() => setModal(null)}
         />
       )}
+      {modal === 'edit' && (
+        <EditModal 
+          debt={debt} 
+          onSave={handleEdit} 
+          onCancel={() => setModal(null)} 
+        />
+      )}
 
       <div className="topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -88,7 +170,18 @@ export default function DetailHutang() {
           </button>
           <div className="topbar-title">{debt.name}</div>
         </div>
-        <div className="topbar-right">
+        <div className="topbar-right" style={{ display: 'flex', gap: 8 }}>
+          <button
+            className="icon-btn"
+            onClick={() => setModal('edit')}
+            style={{ color: 'var(--accent)', borderColor: 'rgba(79, 70, 229, 0.25)' }}
+            title="Edit Hutang"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+          </button>
           <button
             className="icon-btn"
             onClick={() => setModal('delete')}
