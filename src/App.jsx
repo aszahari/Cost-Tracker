@@ -7,6 +7,7 @@ import Hutang from './pages/Hutang';
 import TambahHutang from './pages/TambahHutang';
 import DetailHutang from './pages/DetailHutang';
 import Riwayat from './pages/Riwayat';
+import RekapBulanan from './pages/RekapBulanan';
 import Pengaturan from './pages/Pengaturan';
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="/hutang/:id" element={<DetailHutang />} />
             <Route path="/tambah" element={<TambahHutang />} />
             <Route path="/riwayat" element={<Riwayat />} />
+            <Route path="/rekap" element={<RekapBulanan />} />
             <Route path="/pengaturan" element={<Pengaturan />} />
           </Routes>
         </div>

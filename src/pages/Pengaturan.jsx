@@ -2,15 +2,41 @@ import { useState } from 'react';
 import { useStore } from '../store/useStore';
 
 export default function Pengaturan() {
-  const { userName, userEmail, updateProfile, currency, setCurrency, notifications, setNotifications, deleteAccount } = useStore();
+  const { userName, userEmail, updateProfile, currency, setCurrency, notifications, setNotifications, deleteAccount, userAvatar, updateAvatar, changePin } = useStore();
   const [name, setName] = useState(userName);
   const [email, setEmail] = useState(userEmail);
-  const [pwCurrent, setPwCurrent] = useState('');
-  const [pwNew, setPwNew] = useState('');
+  const [pinCurrent, setPinCurrent] = useState('');
+  const [pinNew, setPinNew] = useState('');
 
   const handleSaveProfile = () => {
     updateProfile(name, email);
     alert('Profil berhasil disimpan!');
+  };
+
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        updateAvatar(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleChangePin = () => {
+    if (pinNew.length !== 6) {
+      alert('PIN baru harus 6 digit');
+      return;
+    }
+    const success = changePin(pinCurrent, pinNew);
+    if (success) {
+      alert('PIN berhasil diubah!');
+      setPinCurrent('');
+      setPinNew('');
+    } else {
+      alert('PIN saat ini salah!');
+    }
   };
 
   const handleDelete = () => {
@@ -25,8 +51,9 @@ export default function Pengaturan() {
       <div className="topbar">
         <div className="topbar-title">Pengaturan</div>
         <div className="topbar-right">
-          <div className="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
-          <div className="avatar">{(name || 'U')[0].toUpperCase()}</div>
+          <div className="avatar">
+            {userAvatar ? <img src={userAvatar} alt="avatar" style={{width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover'}} /> : (name || 'U')[0].toUpperCase()}
+          </div>
         </div>
       </div>
 
@@ -36,7 +63,10 @@ export default function Pengaturan() {
           <h3>👤 Profil Pengguna</h3>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
             <div style={{ textAlign: 'center' }}>
-              <div className="avatar-upload">{(name || 'U')[0].toUpperCase()}</div>
+              <label className="avatar-upload" style={{ cursor: 'pointer', overflow: 'hidden' }}>
+                <input type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
+                {userAvatar ? <img src={userAvatar} alt="avatar" style={{width: '100%', height: '100%', objectFit: 'cover'}} /> : (name || 'U')[0].toUpperCase()}
+              </label>
               <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 8 }}>Klik untuk ubah foto</p>
             </div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 260 }}>
@@ -100,14 +130,14 @@ export default function Pengaturan() {
         <div className="settings-section">
           <h3>🛡 Keamanan</h3>
           <div style={{ marginBottom: 12 }}>
-            <label className="form-label" style={{ display: 'block', marginBottom: 8 }}>Ubah Kata Sandi</label>
+            <label className="form-label" style={{ display: 'block', marginBottom: 8 }}>Ganti PIN</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <input className="form-input" type="password" placeholder="Kata sandi saat ini" value={pwCurrent} onChange={e => setPwCurrent(e.target.value)} />
-              <input className="form-input" type="password" placeholder="Kata sandi baru" value={pwNew} onChange={e => setPwNew(e.target.value)} />
+              <input className="form-input" type="password" placeholder="PIN saat ini (6 digit)" maxLength={6} value={pinCurrent} onChange={e => setPinCurrent(e.target.value.replace(/\D/g, ''))} />
+              <input className="form-input" type="password" placeholder="PIN baru (6 digit)" maxLength={6} value={pinNew} onChange={e => setPinNew(e.target.value.replace(/\D/g, ''))} />
             </div>
           </div>
-          <button className="btn btn-ghost" style={{ fontSize: 13, padding: '8px 16px', color: 'var(--accent-light)', borderColor: 'var(--border-accent)' }}>
-            Update Password
+          <button className="btn btn-ghost" style={{ fontSize: 13, padding: '8px 16px', color: 'var(--accent-light)', borderColor: 'var(--border-accent)' }} onClick={handleChangePin}>
+            Update PIN
           </button>
         </div>
 

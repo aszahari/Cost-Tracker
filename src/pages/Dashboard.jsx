@@ -11,7 +11,7 @@ const greeting = () => {
 const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 
 export default function Dashboard() {
-  const { debts, userName } = useStore();
+  const { debts, userName, currency, userAvatar } = useStore();
   const navigate = useNavigate();
   const today = new Date();
 
@@ -28,14 +28,13 @@ export default function Dashboard() {
     <div>
       <div className="topbar">
         <div>
-          <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{greeting()}</p>
-          <div className="topbar-title">Halo, {days[today.getDay()]}!</div>
+          <p style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{greeting()}, {days[today.getDay()]}</p>
+          <div className="topbar-title">Halo, {userName}!</div>
         </div>
         <div className="topbar-right">
-          <div className="icon-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div className="avatar">
+            {userAvatar ? <img src={userAvatar} alt="avatar" style={{width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover'}} /> : (userName || 'U')[0].toUpperCase()}
           </div>
-          <div className="avatar">{(userName || 'U')[0].toUpperCase()}</div>
         </div>
       </div>
 
@@ -45,7 +44,7 @@ export default function Dashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <p style={{ fontSize: 11, opacity: 0.8, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>Total Sisa Hutang</p>
-              <p style={{ fontSize: 32, fontWeight: 800, marginTop: 6 }}>{fmt(totalRemaining)}</p>
+              <p style={{ fontSize: 32, fontWeight: 800, marginTop: 6 }}>{fmt(totalRemaining, currency)}</p>
               <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                 <span style={{ background: 'rgba(255,255,255,0.2)', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 600 }}>{active.length} AKTIF</span>
                 <span style={{ background: 'rgba(255,255,255,0.15)', padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 600 }}>{paid.length} LUNAS</span>
@@ -110,7 +109,7 @@ export default function Dashboard() {
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 8 }}>
                     <span style={{ color: 'var(--text-secondary)' }}>Sisa</span>
-                    <span style={{ fontWeight: 700 }}>{fmt(d.remaining)}</span>
+                    <span style={{ fontWeight: 700 }}>{fmt(d.remaining, currency)}</span>
                   </div>
                   <div className="progress-bar"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
                   <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, textAlign: 'right' }}>{pct}% terlunasi</div>

@@ -6,7 +6,7 @@ const statusLabel = { active: 'Aktif', overdue: 'Overdue', paid: 'Lunas' };
 const statusClass = { active: 'badge-active', overdue: 'badge-overdue', paid: 'badge-paid' };
 
 export default function Hutang() {
-  const { debts } = useStore();
+  const { debts, currency } = useStore();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
@@ -30,7 +30,6 @@ export default function Hutang() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input placeholder="Cari hutang..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
-          <div className="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
         </div>
       </div>
 
@@ -39,8 +38,7 @@ export default function Hutang() {
         <div className="stat-grid" style={{ marginBottom: 24 }}>
           <div className="stat-card card-accent" style={{ background: 'linear-gradient(135deg, var(--accent) 0%, #5b21b6 100%)', border: 'none' }}>
             <div className="stat-label" style={{ color: 'rgba(255,255,255,0.7)' }}>TOTAL HUTANG</div>
-            <div className="stat-value">{fmt(totalRemaining)}</div>
-            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>≈ +2% dari bulan lalu</div>
+            <div className="stat-value">{fmt(totalRemaining, currency)}</div>
           </div>
           <div className="stat-card">
             <div className="stat-label">KONTRAK AKTIF</div>
@@ -100,9 +98,9 @@ export default function Hutang() {
                     </div>
                   </td>
                   <td style={{ color: 'var(--text-secondary)' }}>{d.lender}</td>
-                  <td style={{ fontWeight: 600 }}>{fmt(d.total)}</td>
+                  <td style={{ fontWeight: 600 }}>{fmt(d.total, currency)}</td>
                   <td style={{ fontWeight: 700, color: d.status === 'overdue' ? 'var(--red)' : d.status === 'paid' ? 'var(--text-muted)' : 'var(--text-primary)' }}>
-                    {d.status === 'paid' ? <span style={{ color: 'var(--green)' }}>Rp 0</span> : fmt(d.remaining)}
+                    {d.status === 'paid' ? <span style={{ color: 'var(--green)' }}>{fmt(0, currency)}</span> : fmt(d.remaining, currency)}
                   </td>
                   <td style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{fmtDate(d.dueDate)}</td>
                   <td><span className={`badge ${statusClass[d.status]}`}>{statusLabel[d.status]}</span></td>

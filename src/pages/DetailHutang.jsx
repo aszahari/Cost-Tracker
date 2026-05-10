@@ -26,7 +26,7 @@ function ConfirmModal({ title, message, confirmLabel, confirmColor, onConfirm, o
 
 export default function DetailHutang() {
   const { id } = useParams();
-  const { debts, deleteDebt, payInstallment } = useStore();
+  const { debts, deleteDebt, payInstallment, currency } = useStore();
   const navigate = useNavigate();
   const [tab, setTab] = useState('jadwal');
   const [modal, setModal] = useState(null); // null | 'delete' | 'pay'
@@ -73,7 +73,7 @@ export default function DetailHutang() {
       {modal === 'pay' && (
         <ConfirmModal
           title="Konfirmasi Pembayaran"
-          message={`Bayar cicilan sebesar ${fmt(debt.monthlyPayment)} untuk hutang "${debt.name}"?`}
+          message={`Bayar cicilan sebesar ${fmt(debt.monthlyPayment, currency)} untuk hutang "${debt.name}"?`}
           confirmLabel="Ya, Bayar Sekarang"
           confirmColor="var(--accent)"
           onConfirm={handlePay}
@@ -112,7 +112,7 @@ export default function DetailHutang() {
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>SISA HUTANG</div>
               <div style={{ fontSize: 36, fontWeight: 800, color: debt.status === 'overdue' ? 'var(--red)' : 'var(--text-primary)' }}>
-                {fmt(debt.remaining)}
+                {fmt(debt.remaining, currency)}
               </div>
               <div style={{ marginTop: 12 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>
@@ -124,7 +124,7 @@ export default function DetailHutang() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {[
                 { icon: '📅', label: 'TENOR', value: `${debt.tenor} Bln` },
-                { icon: '💳', label: 'PER BULAN', value: `Rp ${Math.ceil(debt.monthlyPayment).toLocaleString('id-ID')}` },
+                { icon: '💳', label: 'PER BULAN', value: fmt(debt.monthlyPayment, currency) },
                 { icon: '⏳', label: 'SISA', value: `${Math.max(0, debt.tenor - paidMonths)} Bln` },
               ].map(info => (
                 <div key={info.label} className="card" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10, minWidth: 160 }}>
@@ -162,7 +162,7 @@ export default function DetailHutang() {
                 <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                   Jatuh tempo {c.date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
                 </div>
-                <div style={{ fontWeight: 700, fontSize: 14 }}>{fmt(c.amount)}</div>
+                <div style={{ fontWeight: 700, fontSize: 14 }}>{fmt(c.amount, currency)}</div>
                 {!c.locked && !c.isPaid && (debt.status === 'active' || debt.status === 'overdue') && (
                   <button
                     className={`btn btn-full ${c.statusKey === 'overdue' || c.statusKey === 'soon' ? 'btn-primary' : 'btn-ghost'}`}
@@ -192,7 +192,7 @@ export default function DetailHutang() {
                         <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{fmtDate(p.date)}</div>
                       </div>
                     </div>
-                    <div style={{ fontWeight: 700, color: 'var(--green)' }}>+{fmt(p.amount)}</div>
+                    <div style={{ fontWeight: 700, color: 'var(--green)' }}>+{fmt(p.amount, currency)}</div>
                   </div>
                 ))}
               </div>

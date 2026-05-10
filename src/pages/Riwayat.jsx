@@ -5,7 +5,7 @@ const statusLabel = { active: 'AKTIF', overdue: 'TERLAMBAT', paid: 'LUNAS' };
 const statusClass = { active: 'badge-active', overdue: 'badge-overdue', paid: 'badge-paid' };
 
 export default function Riwayat() {
-  const { debts } = useStore();
+  const { debts, currency } = useStore();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(1);
@@ -34,7 +34,6 @@ export default function Riwayat() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <input placeholder="Cari transaksi..." value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} />
           </div>
-          <div className="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
         </div>
       </div>
 
@@ -55,10 +54,6 @@ export default function Riwayat() {
               <button key={k} className={`pill ${filter === k ? 'active' : ''}`} onClick={() => { setFilter(k); setPage(1); }}>{l}</button>
             ))}
           </div>
-          <button className="btn btn-ghost" style={{ padding: '6px 14px', fontSize: 12, marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            30 Hari Terakhir
-          </button>
         </div>
 
         {/* Table */}
@@ -88,7 +83,7 @@ export default function Riwayat() {
                     </div>
                   </td>
                   <td style={{ color: 'var(--text-secondary)' }}>{d.lender}</td>
-                  <td style={{ fontWeight: 700 }}>{fmt(d.total)}</td>
+                  <td style={{ fontWeight: 700 }}>{fmt(d.total, currency)}</td>
                   <td style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{fmtDate(d.startDate)}</td>
                   <td><span className={`badge ${statusClass[d.status]}`}>{statusLabel[d.status]}</span></td>
                 </tr>
@@ -113,18 +108,16 @@ export default function Riwayat() {
         <div className="stat-grid">
           <div className="stat-card">
             <div className="stat-label" style={{ color: 'var(--green)' }}>TERBAYAR BULAN INI</div>
-            <div className="stat-value" style={{ color: 'var(--green)', fontSize: 20 }}>{fmt(terbayar)}</div>
-            <div style={{ fontSize: 11, color: 'var(--green)', marginTop: 4 }}>+12% dari bulan lalu</div>
+            <div className="stat-value" style={{ color: 'var(--green)', fontSize: 20 }}>{fmt(terbayar, currency)}</div>
           </div>
           <div className="stat-card">
             <div className="stat-label">TOTAL AKTIF</div>
-            <div className="stat-value" style={{ fontSize: 20 }}>{fmt(totalAktif)}</div>
+            <div className="stat-value" style={{ fontSize: 20 }}>{fmt(totalAktif, currency)}</div>
             <div className="progress-bar" style={{ marginTop: 8 }}><div className="progress-fill" style={{ width: `${selesai}%` }} /></div>
           </div>
           <div className="stat-card">
             <div className="stat-label">TINGKAT PENYELESAIAN</div>
             <div className="stat-value" style={{ fontSize: 28 }}>{selesai}%</div>
-            <div style={{ fontSize: 11, color: 'var(--green)', marginTop: 4 }}>✓ Skor kredit meningkat</div>
           </div>
         </div>
       </div>

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useStore, getCategoryEmoji } from '../store/useStore';
+import { useStore, getCategoryEmoji, fmt } from '../store/useStore';
 
 const CATEGORIES = ['Elektronik','Transportasi','Properti','Bisnis','Edukasi','Kesehatan','Tempat Tinggal','Lainnya'];
 const TENOR_OPTIONS = [1, 3, 6, 9, 12, 18, 24, 36, 48, 60];
 
 export default function TambahHutang() {
-  const { addDebt } = useStore();
+  const { addDebt, currency } = useStore();
   const navigate = useNavigate();
   const today = new Date().toISOString().split('T')[0];
   const [form, setForm] = useState({
@@ -48,10 +48,6 @@ export default function TambahHutang() {
           <div className="topbar-title">Tambah Hutang</div>
         </div>
         <div className="topbar-right">
-          <div className="search-bar" style={{ width: 160 }}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input placeholder="Cari..." readOnly />
-          </div>
         </div>
       </div>
 
@@ -137,11 +133,11 @@ export default function TambahHutang() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 Preview Kalkulasi
               </div>
-              <div className="calc-row"><span>Cicilan / bulan</span><span>Rp {cicilan.toLocaleString('id-ID')}</span></div>
+              <div className="calc-row"><span>Cicilan / bulan</span><span>{fmt(cicilan, currency)}</span></div>
               <div className="calc-row"><span>Tenor</span><span>{tenor} Bulan</span></div>
               <div className="calc-row" style={{ fontWeight: 700 }}>
                 <span style={{ color: 'var(--accent-light)' }}>Total Hutang</span>
-                <span style={{ color: 'var(--accent-light)', fontSize: 15 }}>Rp {total.toLocaleString('id-ID')}</span>
+                <span style={{ color: 'var(--accent-light)', fontSize: 15 }}>{fmt(total, currency)}</span>
               </div>
               <div className="calc-row"><span>Prediksi Lunas</span><span>{prediksiLunas}</span></div>
             </div>
