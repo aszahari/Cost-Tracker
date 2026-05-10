@@ -8,7 +8,15 @@ export default function RekapBulanan() {
   
   const activeDebts = debts.filter(d => d.status === 'active' || d.status === 'overdue');
   
-  const totalCicilanPerBulan = activeDebts.reduce((sum, d) => sum + d.monthlyPayment, 0);
+  const currentMonthIdxNow = today.getFullYear() * 12 + today.getMonth();
+  const activeDebtsThisMonth = activeDebts.filter(debt => {
+    const start = new Date(debt.startDate);
+    const startMonthIdx = start.getFullYear() * 12 + start.getMonth();
+    const endMonthIdx = startMonthIdx + debt.tenor;
+    return currentMonthIdxNow >= startMonthIdx && currentMonthIdxNow < endMonthIdx;
+  });
+
+  const totalCicilanPerBulan = activeDebtsThisMonth.reduce((sum, d) => sum + d.monthlyPayment, 0);
   
   // Terbayar bulan ini
   const currentMonthStr = today.toISOString().slice(0, 7); // YYYY-MM
@@ -30,15 +38,14 @@ export default function RekapBulanan() {
     
     activeDebts.forEach(debt => {
       const start = new Date(debt.startDate);
-      const end = new Date(start);
-      end.setMonth(start.getMonth() + debt.tenor);
+      const startMonthIdx = start.getFullYear() * 12 + start.getMonth();
+      const endMonthIdx = startMonthIdx + debt.tenor;
       
       // if this month is within start and end
-      if (d < end) {
+      if (currentMonthIdx >= startMonthIdx && currentMonthIdx < endMonthIdx) {
         totalForMonth += debt.monthlyPayment;
         
         // Calculate if this specific month's installment is paid
-        const startMonthIdx = start.getFullYear() * 12 + start.getMonth();
         const installmentNumber = currentMonthIdx - startMonthIdx + 1;
         const paidMonths = Math.floor((debt.total - debt.remaining) / debt.monthlyPayment);
         const isPaidThisMonth = installmentNumber <= paidMonths;
@@ -64,7 +71,7 @@ export default function RekapBulanan() {
             <div>
               <p style={{ fontSize: 11, opacity: 0.8, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>TOTAL CICILAN / BULAN</p>
               <p style={{ fontSize: 32, fontWeight: 800, marginTop: 6 }}>{fmt(totalCicilanPerBulan, currency)}</p>
-              <p style={{ fontSize: 13, opacity: 0.8, marginTop: 4 }}>dari {activeDebts.length} hutang aktif</p>
+              <p style={{ fontSize: 13, opacity: 0.8, marginTop: 4 }}>dari {activeDebtsThisMonth.length} hutang aktif bulan ini</p>
             </div>
             <div style={{ fontSize: 48, opacity: 0.3 }}>📊</div>
           </div>
